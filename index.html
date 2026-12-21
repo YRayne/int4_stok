@@ -13,7 +13,7 @@
 <section id="forge" class="page"><div class="card"><h2>Demirhane Kaynak Takibi</h2><div class="grid"><div><label>Üye adı</label><input id="member" placeholder="Üye adı"></div><div><label>Kaynak / eşya</label><input id="resource" placeholder="Örn. Demir"></div><div><label>Miktar</label><input id="amount" type="number" min="1" placeholder="Miktar"></div></div><button onclick="addForge()">Kaydı ekle</button><div id="forgeRows"></div><p class="muted">Ortak kayıtları görmek ve eklemek için önce Üye Girişi bölümünden giriş yap. Eski yerel kayıtlar bu cihazda kalır.</p><div id="sharedForgeStatus" class="result">Ortak kayıtlar için giriş yap.</div></div></section>
 <section id="arena" class="page"><div class="card"><h2>PvP Arena</h2><div class="grid"><div><label>Temel hasar</label><input id="baseDamage" type="number" value="1000"></div><div><label>PvP çarpanı (%)</label><input id="pvpRate" type="number" value="80"></div><div><label>Rakip azaltması (%)</label><input id="reduction" type="number" value="20"></div></div><button onclick="calcPvp()">Hasarı hesapla</button><div id="pvpResult" class="result">Sonuç burada görünecek.</div></div></section>
 <section id="dps" class="page"><div class="card"><h2>DPS Hesaplayıcı</h2><div class="grid"><div><label>Vuruş başına hasar</label><input id="hitDamage" type="number" value="5000"></div><div><label>Saniyedeki vuruş</label><input id="hits" type="number" step=".1" value="1.5"></div><div><label>Kritik oranı (%)</label><input id="crit" type="number" value="10"></div><div><label>Kritik hasar bonusu (%)</label><input id="critBonus" type="number" value="50"></div></div><button onclick="calcDps()">DPS hesapla</button><div id="dpsResult" class="result">Sonuç burada görünecek.</div></div></section>
-<section id="clan" class="page"><div class="card"><h2>Klan Tablosu</h2><p class="muted">Örnek tablo. Üye verileri henüz ortak çevrimiçi veritabanına bağlı değildir.</p><table><thead><tr><th>Rütbe</th><th>Görev</th><th>Durum</th></tr></thead><tbody><tr><td>Forge Master</td><td>Klan yönetimi</td><td>Aktif</td></tr><tr><td>Üye</td><td>Gelişim ve destek</td><td>Üye kayıtları eklenecek</td></tr></tbody></table></div></section>
+<section id="clan" class="page"><div class="card"><h2>İNTİZAR4 Klan Tablosu</h2><p class="muted">Kayıtlı üyelerin ortak listesi. Üye bilgilerini Forge Master günceller.</p><div id="clanTable" class="result">Üye listesini görmek için giriş yap.</div></div></section>
 <section id="guide" class="page"><div class="card"><h2>Klan Rehberi</h2><h3>Güç</h3><p>Karakterini ve ekipmanını planlı geliştir.</p><h3>Sadakat</h3><p>Klan etkinliklerine katıl, kaynak ve bilgi paylaşımında bulun.</p><h3>Birlik</h3><p>Yeni üyeleri destekle, hedefleri birlikte belirle.</p></div></section>
 </main><footer>© İNTİZAR4 · Güç • Sadakat • Birlik</footer>
 <script>
@@ -36,9 +36,33 @@ async function loadAdminPanel() {
   if (profileError || !profile) { status.textContent = 'Profil okunamadı. SQL kurulumunu ve hesabını kontrol et.'; members.textContent = ''; return; }
   if (profile.role !== 'admin') { status.textContent = 'Bu hesap yönetici değil. Yönetici erişimi yalnızca yetkili hesaplara açıktır.'; members.textContent = ''; return; }
   status.textContent = 'Forge Master erişimi aktif · ' + (profile.username || currentUser.email);
-  const { data, error } = await supabase.from('profiles').select('username,role,created_at').order('created_at', { ascending: true });
+  const { data, error } = await supabase.from('profiles').select('id,username,role,clan_rank,game_level,power,created_at').order('power', { ascending: false });
   if (error) { members.textContent = 'Üye listesi alınamadı: ' + error.message; return; }
-  members.innerHTML = '<h3>Klan Üyeleri</h3>' + (data.length ? '<table><tr><th>Üye</th><th>Yetki</th><th>Kayıt</th></tr>' + data.map(p => '<tr><td>' + esc(p.username) + '</td><td>' + esc(p.role) + '</td><td>' + new Date(p.created_at).toLocaleDateString('tr-TR') + '</td></tr>').join('') + '</table>' : 'Henüz üye yok.');
+  members.innerHTML = '<h3>Üye Yönetimi</h3><p class="muted">Her üye için ad, rütbe, oyun seviyesi ve güç değerini düzenleyebilirsin.</p>' + (data.length ? data.map(p => '<div class="card"><strong>' + esc(p.username) + (p.role === 'admin' ? ' · 👑 Yönetici' : '') + '</strong><div class="grid"><div><label>Üye adı</label><input id="un_' + p.id + '" value="' + esc(p.username) + '"></div><div><label>Klan rütbesi</label><select id="rk_' + p.id + '">' + ['Üye','Acemi','Savaşçı','Kıdemli','Subay','Komutan','Forge Master'].map(x => '<option ' + ((p.clan_rank || 'Üye') === x ? 'selected' : '') + '>' + x + '</option>').join('') + '</select></div><div><label>Oyun seviyesi</label><input id="lv_' + p.id + '" type="number" min="1" max="999" value="' + (p.game_level || 1) + '"></div><div><label>Güç</label><input id="pw_' + p.id + '" type="number" min="0" value="' + (p.power || 0) + '"></div></div><button onclick="saveMember(\'' + p.id + '\')">Bilgileri kaydet</button></div>').join('') : 'Henüz üye yok.');
+  renderClanTable(data);
+}
+function renderClanTable(data) {
+  const el = byId('clanTable');
+  if (!el) return;
+  el.innerHTML = data && data.length ? '<table><tr><th>Üye</th><th>Rütbe</th><th>Seviye</th><th>Güç</th></tr>' + data.map(p => '<tr><td>' + esc(p.username) + (p.role === 'admin' ? ' 👑' : '') + '</td><td>' + esc(p.clan_rank || 'Üye') + '</td><td>' + esc(p.game_level || 1) + '</td><td>' + Number(p.power || 0).toLocaleString('tr-TR') + '</td></tr>').join('') + '</table>' : 'Henüz üye yok.';
+}
+window.saveMember = async function(id) {
+  const username = byId('un_' + id).value.trim();
+  const rank = byId('rk_' + id).value;
+  const level = Number(byId('lv_' + id).value);
+  const power = Number(byId('pw_' + id).value);
+  if (!username || !Number.isInteger(level) || level < 1 || level > 999 || !Number.isSafeInteger(power) || power < 0) { alert('Üye adı, 1-999 arası seviye ve geçerli güç gir.'); return; }
+  const { error } = await supabase.rpc('admin_update_member', { p_id:id, p_username:username, p_clan_rank:rank, p_game_level:level, p_power:power });
+  if (error) { alert('Kaydedilemedi. Önce member-management.sql dosyasını Supabase SQL Editor içinde çalıştır. Ayrıntı: ' + error.message); return; }
+  alert('Üye bilgileri güncellendi.');
+  await loadAdminPanel();
+};
+async function loadClanTable() {
+  const el = byId('clanTable');
+  if (!currentUser) { el.textContent = 'Klan tablosunu görmek için giriş yap.'; return; }
+  const { data, error } = await supabase.from('profiles').select('username,role,clan_rank,game_level,power').order('power', { ascending:false });
+  if (error) { el.textContent = 'Klan tablosu yüklenemedi: ' + error.message; return; }
+  renderClanTable(data);
 }
 async function refreshAuth() {
   const { data: { session } } = await supabase.auth.getSession();
