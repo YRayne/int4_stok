@@ -4,11 +4,12 @@
 :root{--bg:#090909;--panel:#15130f;--gold:#d6ad55;--muted:#b7aa8b;--line:#49391d}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#292012 0,#090909 55%);color:#f5eddb;font:16px system-ui, sans-serif}header{padding:28px 18px;text-align:center;border-bottom:1px solid var(--line);background:#080808d9}header .crest{font-size:48px;color:var(--gold)}h1{letter-spacing:5px;color:var(--gold);margin:4px}header p{color:var(--muted);letter-spacing:3px}nav{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:14px;position:sticky;top:0;background:#090909ed;z-index:2;border-bottom:1px solid var(--line)}button{background:#211b10;color:var(--gold);border:1px solid #715626;border-radius:8px;padding:10px 14px;cursor:pointer}button:hover,.active{background:#493718;color:white}main{max-width:1050px;margin:25px auto;padding:0 16px}.page{display:none}.page.active{display:block}.hero,.card{background:linear-gradient(145deg,#211b11,#100f0d);border:1px solid var(--line);border-radius:14px;padding:24px;margin:14px 0;box-shadow:0 12px 35px #0008}.hero{text-align:center;padding:48px 20px}.hero h2{font-size:clamp(26px,5vw,44px);color:var(--gold)}h2,h3{color:var(--gold)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}label{display:block;color:var(--muted);margin:10px 0 5px}input,select,textarea{width:100%;padding:11px;background:#090909;color:#fff;border:1px solid #554321;border-radius:7px}output,.result{display:block;margin-top:12px;padding:13px;border-radius:8px;background:#080808;color:var(--gold);font-weight:700}.muted{color:var(--muted)}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:10px;border-bottom:1px solid var(--line)}footer{text-align:center;color:#897b5b;padding:35px}
 </style></head><body>
 <header><div class="crest">🛡</div><h1>İNTİZAR4</h1><p>GÜÇ • SADAKAT • BİRLİK</p><small>FORGE MASTER CLAN PORTAL</small></header>
-<nav><button class="active" data-page="home">Ana Sayfa</button><button data-page="star">Yıldızlama</button><button data-page="forge">Demirhane</button><button data-page="arena">PvP Arena</button><button data-page="dps">DPS</button><button data-page="clan">Klan Tablosu</button><button data-page="guide">Rehber</button></nav>
+<nav><button class="active" data-page="home">Ana Sayfa</button><button data-page="account">Üye Girişi</button><button data-page="star">Yıldızlama</button><button data-page="forge">Demirhane</button><button data-page="arena">PvP Arena</button><button data-page="dps">DPS</button><button data-page="clan">Klan Tablosu</button><button data-page="guide">Rehber</button></nav>
 <main>
 <section id="home" class="page active"><div class="hero"><h2>Birlikte güçlenir, birlikte yükseliriz.</h2><p class="muted">İNTİZAR4 klanının Forge Master karargâhına hoş geldin.</p><p>🛡 STRATEJİ · ⚒ ÜRETİM · ⚔ MÜCADELE</p></div><div class="grid"><div class="card"><h3>Yıldızlama</h3><p class="muted">Geliştirme maliyetlerini tahmini hesapla.</p><button data-go="star">Hesaplayıcıyı aç</button></div><div class="card"><h3>Demirhane</h3><p class="muted">Klan kaynak kayıtlarını tut.</p><button data-go="forge">Kayıtlara git</button></div><div class="card"><h3>Arena</h3><p class="muted">PvP çarpanını hesapla.</p><button data-go="arena">Arenaya git</button></div></div></section>
+<section id="account" class="page"><div class="card"><h2>Üye Girişi / Kayıt</h2><p class="muted">Klanın ortak kayıtlarına erişmek için hesabınla giriş yap.</p><div id="authStatus" class="result">Henüz giriş yapılmadı.</div><div class="grid"><div><label>Üye adı (kayıt olurken)</label><input id="authUsername" placeholder="Klan içi adın"></div><div><label>E-posta</label><input id="authEmail" type="email" placeholder="ornek@mail.com"></div><div><label>Şifre</label><input id="authPassword" type="password" minlength="6" placeholder="En az 6 karakter"></div></div><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><button id="signupBtn">Hesap oluştur</button><button id="loginBtn">Giriş yap</button><button id="logoutBtn" hidden>Çıkış yap</button></div><p class="muted" id="authMessage">Kayıt sonrası e-posta doğrulaması istenebilir.</p></div></section>
 <section id="star" class="page"><div class="card"><h2>Yıldızlama Hesaplayıcı</h2><p class="muted">Bu araç örnek/tahmini hesaplama yapar; oyun içi kesin maliyetleri temsil etmez.</p><div class="grid"><div><label>Mevcut yıldız</label><input id="fromStar" type="number" min="0" max="20" value="5"></div><div><label>Hedef yıldız</label><input id="toStar" type="number" min="1" max="20" value="10"></div><div><label>Başlangıç başına tahmini kaynak</label><input id="starCost" type="number" min="0" value="100"></div></div><button onclick="calcStar()">Hesapla</button><div class="result" id="starResult">Sonuç burada görünecek.</div></div></section>
-<section id="forge" class="page"><div class="card"><h2>Demirhane Kaynak Takibi</h2><div class="grid"><div><label>Üye adı</label><input id="member" placeholder="Üye adı"></div><div><label>Kaynak / eşya</label><input id="resource" placeholder="Örn. Demir"></div><div><label>Miktar</label><input id="amount" type="number" min="1" placeholder="Miktar"></div></div><button onclick="addForge()">Kaydı ekle</button><div id="forgeRows"></div><p class="muted">Kayıtlar bu cihazın tarayıcısında saklanır; diğer üyelerle otomatik paylaşılmaz.</p></div></section>
+<section id="forge" class="page"><div class="card"><h2>Demirhane Kaynak Takibi</h2><div class="grid"><div><label>Üye adı</label><input id="member" placeholder="Üye adı"></div><div><label>Kaynak / eşya</label><input id="resource" placeholder="Örn. Demir"></div><div><label>Miktar</label><input id="amount" type="number" min="1" placeholder="Miktar"></div></div><button onclick="addForge()">Kaydı ekle</button><div id="forgeRows"></div><p class="muted">Ortak kayıtları görmek ve eklemek için önce Üye Girişi bölümünden giriş yap. Eski yerel kayıtlar bu cihazda kalır.</p><div id="sharedForgeStatus" class="result">Ortak kayıtlar için giriş yap.</div></div></section>
 <section id="arena" class="page"><div class="card"><h2>PvP Arena</h2><div class="grid"><div><label>Temel hasar</label><input id="baseDamage" type="number" value="1000"></div><div><label>PvP çarpanı (%)</label><input id="pvpRate" type="number" value="80"></div><div><label>Rakip azaltması (%)</label><input id="reduction" type="number" value="20"></div></div><button onclick="calcPvp()">Hasarı hesapla</button><div id="pvpResult" class="result">Sonuç burada görünecek.</div></div></section>
 <section id="dps" class="page"><div class="card"><h2>DPS Hesaplayıcı</h2><div class="grid"><div><label>Vuruş başına hasar</label><input id="hitDamage" type="number" value="5000"></div><div><label>Saniyedeki vuruş</label><input id="hits" type="number" step=".1" value="1.5"></div><div><label>Kritik oranı (%)</label><input id="crit" type="number" value="10"></div><div><label>Kritik hasar bonusu (%)</label><input id="critBonus" type="number" value="50"></div></div><button onclick="calcDps()">DPS hesapla</button><div id="dpsResult" class="result">Sonuç burada görünecek.</div></div></section>
 <section id="clan" class="page"><div class="card"><h2>Klan Tablosu</h2><p class="muted">Örnek tablo. Üye verileri henüz ortak çevrimiçi veritabanına bağlı değildir.</p><table><thead><tr><th>Rütbe</th><th>Görev</th><th>Durum</th></tr></thead><tbody><tr><td>Forge Master</td><td>Klan yönetimi</td><td>Aktif</td></tr><tr><td>Üye</td><td>Gelişim ve destek</td><td>Üye kayıtları eklenecek</td></tr></tbody></table></div></section>
@@ -18,4 +19,59 @@
 const pages=[...document.querySelectorAll('.page')];function showPage(id){pages.forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));window.scrollTo(0,0)}document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>showPage(b.dataset.page));document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>showPage(b.dataset.go));
 function calcStar(){let a=+fromStar.value,b=+toStar.value,c=+starCost.value;if(b<=a||b>20||a<0)return starResult.textContent='Hedef yıldız mevcut yıldızdan büyük ve en fazla 20 olmalı.';let n=b-a;starResult.textContent=n+' seviye için yaklaşık '+(n*c)+' kaynak gerekir.'}
 function getRows(){try{return JSON.parse(localStorage.getItem('int4_forge')||'[]')}catch{return []}}function renderForge(){let rows=getRows();forgeRows.innerHTML=rows.length?'<table><tr><th>Üye</th><th>Kaynak</th><th>Miktar</th></tr>'+rows.map(r=>'<tr><td>'+esc(r.m)+'</td><td>'+esc(r.r)+'</td><td>'+r.a+'</td></tr>').join('')+'</table>':'<p class="muted">Henüz kayıt yok.</p>'}function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function addForge(){let m=member.value.trim(),r=resource.value.trim(),a=+amount.value;if(!m||!r||a<=0)return alert('Üye, kaynak ve geçerli miktar gir.');let rows=getRows();rows.push({m,r,a});localStorage.setItem('int4_forge',JSON.stringify(rows));member.value=resource.value=amount.value='';renderForge()}function calcPvp(){let v=+baseDamage.value*(+pvpRate.value/100)*(1-(+reduction.value/100));pvpResult.textContent='Tahmini net hasar: '+Math.round(v).toLocaleString('tr-TR')}function calcDps(){let d=+hitDamage.value,h=+hits.value,c=+crit.value/100,b=+critBonus.value/100;dpsResult.textContent='Tahmini DPS: '+Math.round(d*h*(1+c*b)).toLocaleString('tr-TR')}renderForge();
+</script>
+<script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+const SUPABASE_URL = 'https://hmgzrczhblgrkrqbiqxt.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_uJ8aZpgn2QO6bV_K4c1GPQ_ukcOc2PG';
+const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+const byId = id => document.getElementById(id);
+let currentUser = null;
+async function refreshAuth() {
+  const { data: { session } } = await supabase.auth.getSession();
+  currentUser = session?.user || null;
+  byId('authStatus').textContent = currentUser ? 'Giriş yapıldı: ' + currentUser.email : 'Henüz giriş yapılmadı.';
+  byId('logoutBtn').hidden = !currentUser;
+  byId('signupBtn').hidden = !!currentUser;
+  byId('loginBtn').hidden = !!currentUser;
+  await loadSharedForge();
+}
+byId('signupBtn').addEventListener('click', async () => {
+  const email = byId('authEmail').value.trim();
+  const password = byId('authPassword').value;
+  const username = byId('authUsername').value.trim();
+  if (!email || password.length < 6 || !username) { byId('authMessage').textContent = 'Üye adı, e-posta ve en az 6 karakterli şifre gir.'; return; }
+  const { error } = await supabase.auth.signUp({ email, password, options: { data: { username } } });
+  byId('authMessage').textContent = error ? error.message : 'Kayıt isteği gönderildi. E-posta doğrulaması açıksa gelen kutunu kontrol et.';
+  await refreshAuth();
+});
+byId('loginBtn').addEventListener('click', async () => {
+  const { error } = await supabase.auth.signInWithPassword({ email: byId('authEmail').value.trim(), password: byId('authPassword').value });
+  byId('authMessage').textContent = error ? error.message : 'Giriş başarılı.';
+  await refreshAuth();
+});
+byId('logoutBtn').addEventListener('click', async () => {
+  await supabase.auth.signOut();
+  byId('authMessage').textContent = 'Çıkış yapıldı.';
+  await refreshAuth();
+});
+supabase.auth.onAuthStateChange(() => { setTimeout(refreshAuth, 0); });
+async function loadSharedForge() {
+  const status = byId('sharedForgeStatus');
+  if (!currentUser) { status.textContent = 'Ortak kayıtları görmek ve eklemek için Üye Girişi bölümünden giriş yap.'; return; }
+  const { data, error } = await supabase.from('forge_entries').select('id,member_name,resource_name,amount,created_at').order('created_at', { ascending: false }).limit(100);
+  if (error) { status.textContent = 'Veritabanı henüz kurulmamış olabilir. Önce depodaki supabase-setup.sql dosyasını Supabase SQL Editor içinde çalıştır.'; return; }
+  status.innerHTML = data.length ? '<table><tr><th>Üye</th><th>Kaynak</th><th>Miktar</th></tr>' + data.map(row => '<tr><td>' + esc(row.member_name) + '</td><td>' + esc(row.resource_name) + '</td><td>' + esc(row.amount) + '</td></tr>').join('') + '</table>' : 'Henüz ortak kayıt yok.';
+}
+const oldAddForge = window.addForge;
+window.addForge = async function() {
+  if (!currentUser) { alert('Önce Üye Girişi bölümünden giriş yap.'); return; }
+  const m = byId('member').value.trim(), r = byId('resource').value.trim(), a = Number(byId('amount').value);
+  if (!m || !r || !(a > 0)) { alert('Üye, kaynak ve geçerli miktar gir.'); return; }
+  const { error } = await supabase.from('forge_entries').insert({ member_name: m, resource_name: r, amount: a, created_by: currentUser.id });
+  if (error) { alert('Kayıt eklenemedi: ' + error.message); return; }
+  byId('member').value = ''; byId('resource').value = ''; byId('amount').value = '';
+  await loadSharedForge();
+};
+refreshAuth();
 </script></body></html>
