@@ -48,6 +48,7 @@ async function refreshAuth() {
   byId('signupBtn').hidden = !!currentUser;
   byId('loginBtn').hidden = !!currentUser;
   await loadSharedForge();
+  await loadAdminPanel();
 }
 byId('signupBtn').addEventListener('click', async () => {
   const email = byId('authEmail').value.trim();
