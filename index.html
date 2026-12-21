@@ -36,31 +36,35 @@ async function loadAdminPanel() {
   if (profileError || !profile) { status.textContent = 'Profil okunamadı. SQL kurulumunu ve hesabını kontrol et.'; members.textContent = ''; return; }
   if (profile.role !== 'admin') { status.textContent = 'Bu hesap yönetici değil. Yönetici erişimi yalnızca yetkili hesaplara açıktır.'; members.textContent = ''; return; }
   status.textContent = 'Forge Master erişimi aktif · ' + (profile.username || currentUser.email);
-  const { data, error } = await supabase.from('profiles').select('id,username,role,clan_rank,game_level,power,created_at').order('power', { ascending: false });
+  const fields = ['skill_ticket_count','skill_level','mount_key_count','mount_merge_count','eggshell_count','egg_merge_count','egg_summon_chance','skill_summon_cost','mount_summon_cost','mount_summon_chance'];
+  const { data, error } = await supabase.from('profiles').select('id,username,role,clan_rank,' + fields.join(',') + ',created_at').order('username');
   if (error) { members.textContent = 'Üye listesi alınamadı: ' + error.message; return; }
-  members.innerHTML = '<h3>Üye Yönetimi</h3><p class="muted">Her üye için ad, rütbe, oyun seviyesi ve güç değerini düzenleyebilirsin.</p>' + (data.length ? data.map(p => '<div class="card"><strong>' + esc(p.username) + (p.role === 'admin' ? ' · 👑 Yönetici' : '') + '</strong><div class="grid"><div><label>Üye adı</label><input id="un_' + p.id + '" value="' + esc(p.username) + '"></div><div><label>Klan rütbesi</label><select id="rk_' + p.id + '">' + ['Üye','Acemi','Savaşçı','Kıdemli','Subay','Komutan','Forge Master'].map(x => '<option ' + ((p.clan_rank || 'Üye') === x ? 'selected' : '') + '>' + x + '</option>').join('') + '</select></div><div><label>Oyun seviyesi</label><input id="lv_' + p.id + '" type="number" min="1" max="999" value="' + (p.game_level || 1) + '"></div><div><label>Güç</label><input id="pw_' + p.id + '" type="number" min="0" value="' + (p.power || 0) + '"></div></div><button onclick="saveMember(\'' + p.id + '\')">Bilgileri kaydet</button></div>').join('') : 'Henüz üye yok.');
+  const labels = ['Beceri bileti sayısı','Beceri seviyesi','Binek anahtarı sayısı','Binek birleştirme sayısı','Yumurta kabuğu sayısı','Yumurta birleştirme sayısı','Yumurta çağırma şansı (%)','Beceri çağırma maliyeti','Binek çağırma maliyeti','Binek çağırma şansı (%)'];
+  members.innerHTML = '<h3>Üye Yönetimi</h3><p class="muted">Üyelerin beceri, binek ve yumurta istatistiklerini buradan güncelleyebilirsin. Şans alanları yüzde olarak girilir.</p>' + (data.length ? data.map(p => '<div class="card"><strong>' + esc(p.username) + (p.role === 'admin' ? ' · 👑 Yönetici' : '') + '</strong><div class="grid"><div><label>Üye adı</label><input id="un_' + p.id + '" value="' + esc(p.username) + '"></div><div><label>Klan rütbesi</label><select id="rk_' + p.id + '">' + ['Üye','Acemi','Savaşçı','Kıdemli','Subay','Komutan','Forge Master'].map(x => '<option ' + ((p.clan_rank || 'Üye') === x ? 'selected' : '') + '>' + x + '</option>').join('') + '</select></div>' + fields.map((key,j) => '<div><label>' + labels[j] + '</label><input id="st_' + key + '_' + p.id + '" type="number" min="0" ' + ([6,9].includes(j) ? 'max="100" step="0.001"' : ([7,8].includes(j) ? 'step="0.01"' : 'step="1"')) + ' value="' + (p[key] ?? 0) + '"></div>').join('') + '</div><button onclick="saveMember(\'' + p.id + '\')">Bilgileri kaydet</button></div>').join('') : 'Henüz üye yok.');
   renderClanTable(data);
 }
 function renderClanTable(data) {
   const el = byId('clanTable');
   if (!el) return;
-  el.innerHTML = data && data.length ? '<table><tr><th>Üye</th><th>Rütbe</th><th>Seviye</th><th>Güç</th></tr>' + data.map(p => '<tr><td>' + esc(p.username) + (p.role === 'admin' ? ' 👑' : '') + '</td><td>' + esc(p.clan_rank || 'Üye') + '</td><td>' + esc(p.game_level || 1) + '</td><td>' + Number(p.power || 0).toLocaleString('tr-TR') + '</td></tr>').join('') + '</table>' : 'Henüz üye yok.';
+  const labels = ['Üye','Rütbe','Beceri bileti','Beceri seviyesi','Binek anahtarı','Binek birleştirme','Yumurta kabuğu','Yumurta birleştirme','Yumurta çağırma şansı','Beceri çağırma maliyeti','Binek çağırma maliyeti','Binek çağırma şansı'];
+  const keys = ['username','clan_rank','skill_ticket_count','skill_level','mount_key_count','mount_merge_count','eggshell_count','egg_merge_count','egg_summon_chance','skill_summon_cost','mount_summon_cost','mount_summon_chance'];
+  el.innerHTML = data && data.length ? '<div style="overflow-x:auto"><table><tr>' + labels.map(x => '<th>' + x + '</th>').join('') + '</tr>' + data.map(p => '<tr>' + keys.map((k,i) => '<td>' + esc(i===0 ? p[k] + (p.role === 'admin' ? ' 👑' : '') : (p[k] ?? (i===1 ? 'Üye' : 0))) + ([8,11].includes(i) ? '%' : '') + '</td>').join('') + '</tr>').join('') + '</table></div>' : 'Henüz üye yok.';
 }
 window.saveMember = async function(id) {
-  const username = byId('un_' + id).value.trim();
-  const rank = byId('rk_' + id).value;
-  const level = Number(byId('lv_' + id).value);
-  const power = Number(byId('pw_' + id).value);
-  if (!username || !Number.isInteger(level) || level < 1 || level > 999 || !Number.isSafeInteger(power) || power < 0) { alert('Üye adı, 1-999 arası seviye ve geçerli güç gir.'); return; }
-  const { error } = await supabase.rpc('admin_update_member', { p_id:id, p_username:username, p_clan_rank:rank, p_game_level:level, p_power:power });
-  if (error) { alert('Kaydedilemedi. Önce member-management.sql dosyasını Supabase SQL Editor içinde çalıştır. Ayrıntı: ' + error.message); return; }
+  const fields = ['skill_ticket_count','skill_level','mount_key_count','mount_merge_count','eggshell_count','egg_merge_count','egg_summon_chance','skill_summon_cost','mount_summon_cost','mount_summon_chance'];
+  const values = fields.map(k => Number(byId('st_' + k + '_' + id).value));
+  if (!byId('un_' + id).value.trim() || values.some(v => !Number.isFinite(v) || v < 0) || values[6] > 100 || values[9] > 100 || !Number.isInteger(values[0]) || !Number.isInteger(values[1]) || !Number.isInteger(values[2]) || !Number.isInteger(values[3]) || !Number.isInteger(values[4]) || !Number.isInteger(values[5])) { alert('Sayıları kontrol et. Adet ve seviye tam sayı olmalı; şans değerleri 0-100 arasında olmalı.'); return; }
+  const args = { p_id:id, p_username:byId('un_' + id).value.trim(), p_clan_rank:byId('rk_' + id).value, p_skill_ticket_count:values[0], p_skill_level:values[1], p_mount_key_count:values[2], p_mount_merge_count:values[3], p_eggshell_count:values[4], p_egg_merge_count:values[5], p_egg_summon_chance:values[6], p_skill_summon_cost:values[7], p_mount_summon_cost:values[8], p_mount_summon_chance:values[9] };
+  const { error } = await supabase.rpc('admin_update_member_stats', args);
+  if (error) { alert('Kaydedilemedi. Önce member-stats.sql dosyasını Supabase SQL Editor içinde çalıştır. Ayrıntı: ' + error.message); return; }
   alert('Üye bilgileri güncellendi.');
   await loadAdminPanel();
-};
+}
 async function loadClanTable() {
   const el = byId('clanTable');
   if (!currentUser) { el.textContent = 'Klan tablosunu görmek için giriş yap.'; return; }
-  const { data, error } = await supabase.from('profiles').select('username,role,clan_rank,game_level,power').order('power', { ascending:false });
+  const fields = 'username,role,clan_rank,skill_ticket_count,skill_level,mount_key_count,mount_merge_count,eggshell_count,egg_merge_count,egg_summon_chance,skill_summon_cost,mount_summon_cost,mount_summon_chance';
+  const { data, error } = await supabase.from('profiles').select(fields).order('username');
   if (error) { el.textContent = 'Klan tablosu yüklenemedi: ' + error.message; return; }
   renderClanTable(data);
 }
